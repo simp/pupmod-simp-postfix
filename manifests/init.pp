@@ -18,6 +18,19 @@
 #
 # @param mutt_ensure String to pass to the `mutt` package ensure attribute
 #
+# @param root_mail_alias
+#   Whether to alias `mail` to `mutt` for root.
+#
+#   * `'present'` writes the alias to
+#     `/etc/profile.d/simp_postfix_root_mail_alias.sh`, which bash reads
+#     through `/etc/bashrc` and `/etc/profile`. `/root/.bashrc` is not
+#     edited, and a `mail` alias that `/root/.bashrc` sets itself takes
+#     precedence.
+#   * `'absent'` removes that file, and also removes any
+#     `alias mail="mutt"` line from `/root/.bashrc` (where versions before
+#     7.3.0 put it).
+#   * `'unmanaged'` leaves both files alone.
+#
 # @param inet_protocols
 #   The protocols to use when enabling the service
 #
@@ -32,11 +45,12 @@
 # @author https://github.com/simp/pupmod-simp-postfix/graphs/contributors
 #
 class postfix (
-  Hash                   $main_cf_hash,  # Set in module data
-  Boolean                $enable_server  = false,
-  String                 $postfix_ensure = simplib::lookup('simp_options::package_ensure', { 'default_value' => 'installed' }),
-  String                 $mutt_ensure    = simplib::lookup('simp_options::package_ensure', { 'default_value' => 'installed' }),
-  Postfix::InetProtocols $inet_protocols = fact('ipv6_enabled') ? { true => ['all'], default => ['ipv4'] },
+  Hash                   $main_cf_hash,    # Set in module data
+  Boolean                $enable_server   = false,
+  String                 $postfix_ensure  = simplib::lookup('simp_options::package_ensure', { 'default_value' => 'installed' }),
+  String                 $mutt_ensure     = simplib::lookup('simp_options::package_ensure', { 'default_value' => 'installed' }),
+  Postfix::RootMailAlias $root_mail_alias = 'present',
+  Postfix::InetProtocols $inet_protocols  = fact('ipv6_enabled') ? { true => ['all'], default => ['ipv4'] },
   Optional[Hash]         $aliases,
 ) {
   include 'postfix::install'

@@ -31,6 +31,7 @@
 
 * [`Postfix::InetProtocols`](#Postfix--InetProtocols): Allowed inet protocol settings
 * [`Postfix::ManCiphers`](#Postfix--ManCiphers): Allowed mandatory ciphers
+* [`Postfix::RootMailAlias`](#Postfix--RootMailAlias): Allowed values for `postfix::root_mail_alias`
 
 ## Classes
 
@@ -47,6 +48,7 @@ The following parameters are available in the `postfix` class:
 * [`enable_server`](#-postfix--enable_server)
 * [`postfix_ensure`](#-postfix--postfix_ensure)
 * [`mutt_ensure`](#-postfix--mutt_ensure)
+* [`root_mail_alias`](#-postfix--root_mail_alias)
 * [`inet_protocols`](#-postfix--inet_protocols)
 * [`aliases`](#-postfix--aliases)
 
@@ -88,6 +90,24 @@ Data type: `String`
 String to pass to the `mutt` package ensure attribute
 
 Default value: `simplib::lookup('simp_options::package_ensure', { 'default_value' => 'installed' })`
+
+##### <a name="-postfix--root_mail_alias"></a>`root_mail_alias`
+
+Data type: `Postfix::RootMailAlias`
+
+Whether to alias `mail` to `mutt` for root.
+
+* `'present'` writes the alias to
+  `/etc/profile.d/simp_postfix_root_mail_alias.sh`, which bash reads
+  through `/etc/bashrc` and `/etc/profile`. `/root/.bashrc` is not
+  edited, and a `mail` alias that `/root/.bashrc` sets itself takes
+  precedence.
+* `'absent'` removes that file, and also removes any
+  `alias mail="mutt"` line from `/root/.bashrc` (where versions before
+  7.3.0 put it).
+* `'unmanaged'` leaves both files alone.
+
+Default value: `'present'`
 
 ##### <a name="-postfix--inet_protocols"></a>`inet_protocols`
 
@@ -426,3 +446,9 @@ Alias of `Array[Enum['all','ipv4','ipv6']]`
 Allowed mandatory ciphers
 
 Alias of `Enum['export', 'low', 'medium', 'high', 'null']`
+
+### <a name="Postfix--RootMailAlias"></a>`Postfix::RootMailAlias`
+
+Allowed values for `postfix::root_mail_alias`
+
+Alias of `Enum['present', 'absent', 'unmanaged']`

@@ -1,3 +1,12 @@
+* Mon Nov 30 2026 Hazel Caballero <hazel@sicura.us> - 7.3.0
+- Write root's `alias mail="mutt"` to
+  `/etc/profile.d/simp_postfix_root_mail_alias.sh` instead of editing
+  `/root/.bashrc`, so the module no longer conflicts with a site that
+  manages `/root/.bashrc`. An existing line in `/root/.bashrc` is left in
+  place.
+- Add `postfix::root_mail_alias` (`present`, `absent` or `unmanaged`;
+  default `present`). `absent` also removes the old `/root/.bashrc` line.
+
 * Mon Nov 23 2026 Steven Pritchard <steve@sicura.us> - 7.2.1
 - Allow simp/iptables 10.x
 
