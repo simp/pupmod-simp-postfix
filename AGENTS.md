@@ -37,6 +37,8 @@ Puppet function (`postfix::alias_db`), one custom type/provider
   - `$postfix_ensure` / `$mutt_ensure` (`String`) — each default
     `simplib::lookup('simp_options::package_ensure', { 'default_value' => 'installed' })`
     (`init.pp`).
+  - `$root_mail_alias` (`Postfix::RootMailAlias`, default `'present'`) —
+    controls root's `mail` → `mutt` alias in `postfix::config::root`.
   - `$inet_protocols` (`Postfix::InetProtocols`) — defaults to
     `fact('ipv6_enabled') ? { true => ['all'], default => ['ipv4'] }`
     (`init.pp`).
@@ -93,8 +95,10 @@ Puppet function (`postfix::alias_db`), one custom type/provider
   `postfix::alias_db()` function on the `alias_database` value dug out of
   `$postfix::main_cf_hash` (`aliases.pp`).
 - **`postfix::config::root` (`manifests/config/root.pp`, `assert_private()`
-  at `root.pp`)** — adds `alias mail="mutt"` to `/root/.bashrc` via
-  `file_line` (`root.pp`) and writes `/root/.muttrc` configured for a
+  at `root.pp`)** — per `postfix::root_mail_alias`, writes root's
+  `alias mail="mutt"` to `/etc/profile.d/simp_postfix_root_mail_alias.sh`
+  (or, for `absent`, removes it plus the pre-7.3.0 `/root/.bashrc` line
+  via `file_line`), and writes `/root/.muttrc` configured for a
   Maildir (`replace => false`, `root.pp`).
 - **`postfix::service` (`manifests/service.pp`, `assert_private()` at
   `service.pp`)** — `service { 'postfix': ensure => running, enable => true }`.
@@ -197,7 +201,7 @@ Module dependencies (from `metadata.json`):
   `simplib::assert_optional_dependency`, and the
   `Simplib::Netlist` type)
 - `puppetlabs/stdlib` `>= 9.2.0 < 11.0.0` (provides the `Stdlib::Absolutepath`
-  type; `join()` is a built-in)
+  type and the `file_line` resource type; `join()` is a built-in)
 
 Optional dependencies (from `metadata.json` `simp.optional_dependencies`),
 asserted at runtime only when the corresponding feature is enabled:
@@ -232,6 +236,7 @@ OracleLinux 8/9/10; Rocky 8/9/10; AlmaLinux 8/9/10.
 - `functions/alias_db.pp` — the `postfix::alias_db` Puppet function.
 - `types/inetprotocols.pp` — `Postfix::InetProtocols` (`Array[Enum['all','ipv4','ipv6']]`).
 - `types/manciphers.pp` — `Postfix::ManCiphers` (`Enum['export','low','medium','high','null']`).
+- `types/rootmailalias.pp` — `Postfix::RootMailAlias` (`Enum['present','absent','unmanaged']`).
 - `lib/puppet/type/postfix_main_cf.rb`, `lib/puppet/provider/postfix_main_cf/ruby.rb`
   — the native `postfix_main_cf` type/provider.
 - `lib/facter/postfix_alias_database.rb` — the `postfix_alias_database` fact.

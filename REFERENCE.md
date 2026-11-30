@@ -31,6 +31,7 @@
 
 * [`Postfix::InetProtocols`](#Postfix--InetProtocols): Allowed inet protocol settings
 * [`Postfix::ManCiphers`](#Postfix--ManCiphers): Allowed mandatory ciphers
+* [`Postfix::RootMailAlias`](#Postfix--RootMailAlias): Allowed values for `postfix::root_mail_alias`
 
 ## Classes
 
@@ -92,18 +93,21 @@ Default value: `simplib::lookup('simp_options::package_ensure', { 'default_value
 
 ##### <a name="-postfix--root_mail_alias"></a>`root_mail_alias`
 
-Data type: `Variant[Boolean, Enum['unmanaged']]`
+Data type: `Postfix::RootMailAlias`
 
-Whether to manage the `alias mail="mutt"` line in `/root/.bashrc`.
+Whether to alias `mail` to `mutt` for root.
 
-* `true` adds the line when it is missing.
-* `false` removes it.
-* `'unmanaged'` leaves `/root/.bashrc` alone. Set this when
-  a `File` resource in the catalog manages the content of
-  `/root/.bashrc`, since the line would otherwise be re-added on every
-  run.
+* `'present'` writes the alias to
+  `/etc/profile.d/simp_postfix_root_mail_alias.sh`, which bash reads
+  through `/etc/bashrc` and `/etc/profile`. `/root/.bashrc` is not
+  edited, and a `mail` alias that `/root/.bashrc` sets itself takes
+  precedence.
+* `'absent'` removes that file, and also removes any
+  `alias mail="mutt"` line from `/root/.bashrc` (where versions before
+  7.3.0 put it).
+* `'unmanaged'` leaves both files alone.
 
-Default value: `true`
+Default value: `'present'`
 
 ##### <a name="-postfix--inet_protocols"></a>`inet_protocols`
 
@@ -442,3 +446,9 @@ Alias of `Array[Enum['all','ipv4','ipv6']]`
 Allowed mandatory ciphers
 
 Alias of `Enum['export', 'low', 'medium', 'high', 'null']`
+
+### <a name="Postfix--RootMailAlias"></a>`Postfix::RootMailAlias`
+
+Allowed values for `postfix::root_mail_alias`
+
+Alias of `Enum['present', 'absent', 'unmanaged']`

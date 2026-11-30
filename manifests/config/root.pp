@@ -5,17 +5,42 @@ class postfix::config::root {
 
   # Since we're using Maildir's set up root's mail alias to be mutt and set
   # up the mutt configuration to read the Maildir in root's home directory.
-  unless $postfix::root_mail_alias == 'unmanaged' {
-    $_alias_ensure = $postfix::root_mail_alias ? {
-      true    => 'present',
-      default => 'absent',
-    }
+  #
+  # The alias lives in a profile.d drop-in rather than in /root/.bashrc, so
+  # it never conflicts with a site that manages /root/.bashrc itself.
+  $_alias_file = '/etc/profile.d/simp_postfix_root_mail_alias.sh'
 
-    file_line { '/root/.bashrc':
-      ensure => $_alias_ensure,
-      path   => '/root/.bashrc',
-      line   => 'alias mail="mutt"',
+  case $postfix::root_mail_alias {
+    'present': {
+      file { $_alias_file:
+        ensure  => 'file',
+        owner   => 'root',
+        group   => 'root',
+        mode    => '0644',
+        content => @(ALIAS),
+          # This file is managed by Puppet (postfix::root_mail_alias)
+          if [ "$EUID" -eq 0 ]; then
+            alias mail="mutt"
+          fi
+          | ALIAS
+      }
     }
+    'absent': {
+      file { $_alias_file:
+        ensure => 'absent',
+      }
+
+      # Versions before 7.3.0 put the alias in /root/.bashrc
+      file_line { 'postfix_root_mail_alias':
+        ensure            => 'absent',
+        path              => '/root/.bashrc',
+        line              => 'alias mail="mutt"',
+        match             => '^\s*alias\s+mail=["\']?mutt["\']?\s*$',
+        match_for_absence => true,
+        multiple          => true,
+      }
+    }
+    default: {}
   }
 
   $_muttrc_content = @(MUTTRC)
