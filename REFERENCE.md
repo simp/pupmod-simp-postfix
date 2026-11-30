@@ -47,6 +47,7 @@ The following parameters are available in the `postfix` class:
 * [`enable_server`](#-postfix--enable_server)
 * [`postfix_ensure`](#-postfix--postfix_ensure)
 * [`mutt_ensure`](#-postfix--mutt_ensure)
+* [`root_mail_alias`](#-postfix--root_mail_alias)
 * [`inet_protocols`](#-postfix--inet_protocols)
 * [`aliases`](#-postfix--aliases)
 
@@ -88,6 +89,21 @@ Data type: `String`
 String to pass to the `mutt` package ensure attribute
 
 Default value: `simplib::lookup('simp_options::package_ensure', { 'default_value' => 'installed' })`
+
+##### <a name="-postfix--root_mail_alias"></a>`root_mail_alias`
+
+Data type: `Variant[Boolean, Enum['unmanaged']]`
+
+Whether to manage the `alias mail="mutt"` line in `/root/.bashrc`.
+
+* `true` adds the line when it is missing.
+* `false` removes it.
+* `'unmanaged'` leaves `/root/.bashrc` alone. Set this when
+  a `File` resource in the catalog manages the content of
+  `/root/.bashrc`, since the line would otherwise be re-added on every
+  run.
+
+Default value: `true`
 
 ##### <a name="-postfix--inet_protocols"></a>`inet_protocols`
 

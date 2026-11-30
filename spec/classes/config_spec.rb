@@ -44,8 +44,23 @@ describe 'postfix::config' do
           end
 
           it { is_expected.to create_class('postfix::config::root') }
-          it { is_expected.to contain_simp_file_line('/root/.bashrc') }
+          it { is_expected.to contain_file_line('/root/.bashrc').with(ensure: 'present', path: '/root/.bashrc', line: 'alias mail="mutt"') }
           it { is_expected.to contain_file('/root/.muttrc').with({ 'replace' => false }) }
+        end
+
+        context 'with postfix::root_mail_alias => false' do
+          let(:pre_condition) { "class { 'postfix': root_mail_alias => false }" }
+
+          it { is_expected.to compile.with_all_deps }
+          it { is_expected.to contain_file_line('/root/.bashrc').with(ensure: 'absent', line: 'alias mail="mutt"') }
+        end
+
+        context "with postfix::root_mail_alias => 'unmanaged'" do
+          let(:pre_condition) { "class { 'postfix': root_mail_alias => 'unmanaged' }" }
+
+          it { is_expected.to compile.with_all_deps }
+          it { is_expected.not_to contain_file_line('/root/.bashrc') }
+          it { is_expected.to contain_file('/root/.muttrc') }
         end
 
         context 'when postfix_alias_database fact is lmdb:/etc/aliases' do

@@ -94,7 +94,7 @@ Puppet function (`postfix::alias_db`), one custom type/provider
   `$postfix::main_cf_hash` (`aliases.pp`).
 - **`postfix::config::root` (`manifests/config/root.pp`, `assert_private()`
   at `root.pp`)** — adds `alias mail="mutt"` to `/root/.bashrc` via
-  `simp_file_line` (`root.pp`) and writes `/root/.muttrc` configured for a
+  `file_line` (`root.pp`) and writes `/root/.muttrc` configured for a
   Maildir (`replace => false`, `root.pp`).
 - **`postfix::service` (`manifests/service.pp`, `assert_private()` at
   `service.pp`)** — `service { 'postfix': ensure => running, enable => true }`.
@@ -194,7 +194,7 @@ Module dependencies (from `metadata.json`):
 - `puppetlabs/concat` `>= 6.4.0 < 11.0.0` (provides `concat` / `concat::fragment`
   used to build `/etc/aliases`)
 - `simp/simplib` `>= 4.9.0 < 8.0.0` (provides `simplib::lookup`,
-  `simplib::assert_optional_dependency`, `simp_file_line`, and the
+  `simplib::assert_optional_dependency`, and the
   `Simplib::Netlist` type)
 - `puppetlabs/stdlib` `>= 9.2.0 < 11.0.0` (provides the `Stdlib::Absolutepath`
   type; `join()` is a built-in)

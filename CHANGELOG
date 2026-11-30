@@ -1,3 +1,9 @@
+* Mon Nov 30 2026 Hazel Caballero <hazel@sicura.us> - 7.3.0
+- Add `postfix::root_mail_alias` (default `true`) to control the
+  `alias mail="mutt"` line in `/root/.bashrc`: `false` removes it and
+  `unmanaged` leaves the file alone
+- Manage that line with `file_line` instead of the deprecated `simp_file_line`
+
 * Mon Nov 23 2026 Steven Pritchard <steve@sicura.us> - 7.2.1
 - Allow simp/iptables 10.x
 

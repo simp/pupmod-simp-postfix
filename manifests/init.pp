@@ -18,6 +18,16 @@
 #
 # @param mutt_ensure String to pass to the `mutt` package ensure attribute
 #
+# @param root_mail_alias
+#   Whether to manage the `alias mail="mutt"` line in `/root/.bashrc`.
+#
+#   * `true` adds the line when it is missing.
+#   * `false` removes it.
+#   * `'unmanaged'` leaves `/root/.bashrc` alone. Set this when
+#     a `File` resource in the catalog manages the content of
+#     `/root/.bashrc`, since the line would otherwise be re-added on every
+#     run.
+#
 # @param inet_protocols
 #   The protocols to use when enabling the service
 #
@@ -36,6 +46,7 @@ class postfix (
   Boolean                $enable_server  = false,
   String                 $postfix_ensure = simplib::lookup('simp_options::package_ensure', { 'default_value' => 'installed' }),
   String                 $mutt_ensure    = simplib::lookup('simp_options::package_ensure', { 'default_value' => 'installed' }),
+  Variant[Boolean, Enum['unmanaged']] $root_mail_alias = true,
   Postfix::InetProtocols $inet_protocols = fact('ipv6_enabled') ? { true => ['all'], default => ['ipv4'] },
   Optional[Hash]         $aliases,
 ) {
